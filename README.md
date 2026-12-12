@@ -1,5 +1,7 @@
 # A/B Testing Lab
 
+[![Reproducibility checks](https://github.com/ZaighamKhan1991/ab-testing-lab/actions/workflows/checks.yml/badge.svg)](https://github.com/ZaighamKhan1991/ab-testing-lab/actions/workflows/checks.yml)
+
 **Would this experiment survive a measurement-quality review?**
 
 A reproducible synthetic study of fixed-horizon experiment design and analysis. Compares raw difference-in-means with CUPED, measures calibration and power, and exposes how telemetry loss and repeated peeking can produce misleading wins.
@@ -7,6 +9,10 @@ A reproducible synthetic study of fixed-horizon experiment design and analysis. 
 [Executed results](docs/RESULTS.md) · [Evaluation specification](docs/METHODOLOGY.md) · [Contribution boundaries](docs/CONTRIBUTIONS.md)
 
 ![Study results](docs/summary.png)
+
+## What the executed study found
+
+Across 4,000 synthetic worlds, CUPED raised rejection power in the positive-effect scenario from **84.7% to 96.4%**. Under the null, ten naive looks produced **19.1%** false positives versus **5.3%** at the fixed horizon; the finite Bonferroni rule produced **3.3%**. Outcome-dependent logging loss created severe bias even with CUPED, and the SRM diagnostic blocked **99.4%** of those corrupted runs.
 
 ## What is implemented
 
@@ -23,6 +29,7 @@ Python 3.11+; no API keys, external data, cloud service or paid tooling.
 ```sh
 python -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements-lock.txt
 python -m pip install .
 python -m unittest discover -s tests -v
 python -m ab_testing_lab.experiment
@@ -30,7 +37,7 @@ python -m ab_testing_lab.experiment
 
 Read `outputs/latest/REPORT.md`. The same directory contains all per-world results, a chart and an example observation table. For a quick execution check use `--worlds 5`; this is not the committed full benchmark. Full run configuration and versions are recorded in [results.json](docs/results.json); [worlds.json.gz](docs/worlds.json.gz) retains every executed world. Example [observations](docs/example_observations.csv) are wholly fictional.
 
-The evaluation specification was committed before the full run. Reproduce with the recorded dependency versions; minor numerical differences across platforms are possible. CI checks the methods and runs a five-world-per-scenario smoke experiment on Linux. A Dockerfile is supplied; local Docker execution has not been verified.
+The evaluation specification was committed before the full run. Reproduce with the recorded dependency versions; minor numerical differences across platforms are possible. CI checks lint, formatting and methods, then runs a five-world-per-scenario smoke experiment on Linux. A Dockerfile is supplied; local Docker execution has not been verified.
 
 ## Design
 
@@ -44,7 +51,7 @@ flowchart LR
   C --> G[Ten-look optional stopping stress test]
 ```
 
-`simulation.py` defines observations and truth. `methods.py` (or `model.py` for MMM) receives only estimator inputs. `experiment.py` evaluates results against truth and writes the report. Tests include independent reference or hand calculations, input contracts, reproducibility and temporal/assignment boundaries.
+`simulation.py` defines observations and truth. `methods.py` receives only estimator inputs. `experiment.py` evaluates results against truth and writes the report. Tests include independent reference or hand calculations, input contracts, reproducibility and temporal/assignment boundaries.
 
 ## Interpretation and limits
 

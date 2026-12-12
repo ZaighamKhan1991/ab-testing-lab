@@ -1,4 +1,5 @@
 """Fictional continuous engagement score; truth never enters the estimators."""
+
 from dataclasses import dataclass
 
 import numpy as np

@@ -1,4 +1,5 @@
 """User-level, fixed-horizon experiment analysis; no repeated-peeking guarantee."""
+
 from dataclasses import asdict, dataclass
 import math
 
@@ -38,8 +39,13 @@ def difference(treated, control, alpha=0.05):
     effect = float(treated.mean() - control.mean())
     se = float(np.sqrt(variance))
     radius = float(stats.t.ppf(1 - alpha / 2, df) * se)
-    return Estimate(effect, se, effect - radius, effect + radius,
-                    float(2 * stats.t.sf(abs(effect / se), df)))
+    return Estimate(
+        effect,
+        se,
+        effect - radius,
+        effect + radius,
+        float(2 * stats.t.sf(abs(effect / se), df)),
+    )
 
 
 def cuped_theta(calibration_x, calibration_y):
@@ -58,9 +64,14 @@ def adjust(outcome, pre_period, theta, calibration_mean):
 
 
 def srm_pvalue(treated_count, total, expected=0.5):
-    if (isinstance(total, bool) or not isinstance(total, (int, np.integer))
-            or not isinstance(treated_count, (int, np.integer))
-            or total <= 0 or not 0 <= treated_count <= total or not 0 < expected < 1):
+    if (
+        isinstance(total, bool)
+        or not isinstance(total, (int, np.integer))
+        or not isinstance(treated_count, (int, np.integer))
+        or total <= 0
+        or not 0 <= treated_count <= total
+        or not 0 < expected < 1
+    ):
         raise ValueError("Invalid assignment counts or allocation probability")
     return float(stats.binomtest(int(treated_count), int(total), expected).pvalue)
 
@@ -71,4 +82,9 @@ def required_per_arm(sd, mde, power=0.8, alpha=0.05):
         raise ValueError("sd and mde must be finite and positive")
     if not 0 < power < 1 or not 0 < alpha < 1:
         raise ValueError("Invalid power or alpha")
-    return math.ceil(2 * sd**2 * (stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power))**2 / mde**2)
+    return math.ceil(
+        2
+        * sd**2
+        * (stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)) ** 2
+        / mde**2
+    )

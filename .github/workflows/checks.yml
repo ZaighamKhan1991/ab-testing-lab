@@ -12,7 +12,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - run: python -m pip install -r requirements-lock.txt -r requirements-dev.txt
       - run: python -m pip install .
+      - run: ruff check .
+      - run: ruff format --check .
       - run: python -m unittest discover -s tests -v
       - run: python -m ab_testing_lab.experiment --worlds 5 --output outputs/smoke
         env:
